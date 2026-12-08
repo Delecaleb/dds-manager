@@ -57,6 +57,7 @@ class MarketingLayout extends Component
                     'items' => [
                         ['route' => 'marketing.leads', 'icon' => 'users', 'label' => 'Leads'],
                         ['route' => 'marketing.alerts', 'icon' => 'bell-ring', 'label' => 'Alerts'],
+                        ['route' => 'marketing.sms-report', 'icon' => 'message-square', 'label' => 'SMS Report'],
                     ],
                 ],
                 [
@@ -125,7 +126,7 @@ class MarketingLayout extends Component
     ];
 
     /** Marketing pages that are configuration, not a report: no period applies. */
-    private const PAGES_WITHOUT_PERIOD = ['marketing.tracking', 'marketing.integrations'];
+    private const PAGES_WITHOUT_PERIOD = ['marketing.tracking', 'marketing.integrations', 'marketing.sms-report'];
 
     /** Active umbrella key, or null on the Growth Engine hub. */
     public ?string $umbrella;
