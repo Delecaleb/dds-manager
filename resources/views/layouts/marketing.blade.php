@@ -232,6 +232,7 @@
     </script>
     <script src="https://cdn.datatables.net/2.0.8/js/dataTables.js"></script>
     <script src="https://cdn.datatables.net/2.0.8/js/dataTables.tailwind.js"></script>
+    @stack('scripts')
 </body>
 
 </html>

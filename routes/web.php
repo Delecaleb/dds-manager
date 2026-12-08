@@ -27,6 +27,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProviderPortalController;
 use App\Http\Controllers\RcmController;
 use App\Http\Controllers\SiteBuilderController;
+use App\Http\Controllers\SmsReportController;
 use App\Http\Controllers\SyncManagerController;
 use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\TxMinerController;
@@ -192,6 +193,9 @@ Route::middleware('auth')->group(function () {
         Route::get('campaigns', [MarketingController::class, 'campaigns'])->name('campaigns');
         Route::get('leads', [MarketingController::class, 'leads'])->name('leads');
         Route::get('alerts', [MarketingController::class, 'alerts'])->name('alerts');
+        Route::get('sms-report', [SmsReportController::class, 'index'])->name('sms-report');
+        Route::get('sms-report/sent', [SmsReportController::class, 'sent'])->name('sms-report.sent');
+        Route::get('sms-report/received', [SmsReportController::class, 'received'])->name('sms-report.received');
         Route::get('tracking', [MarketingController::class, 'tracking'])->name('tracking');
         Route::post('sites', [MarketingController::class, 'storeSite'])->name('sites.store');
         Route::patch('sites/{site}', [MarketingController::class, 'updateSite'])->name('sites.update');

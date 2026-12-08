@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Concerns;
 
 use App\Models\Office;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -82,5 +83,25 @@ trait SyncsForOffices
         }
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * Normalize a CLI date option to 'Y-m-d', or null when it was omitted.
+     *
+     * @throws \InvalidArgumentException when the value is present but unparseable
+     */
+    protected function parseDate(?string $value, string $name): ?string
+    {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($value)->toDateString();
+        } catch (\Throwable $e) {
+            throw new \InvalidArgumentException("--{$name} is not a valid date: {$value}");
+        }
     }
 }

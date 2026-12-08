@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\SyncsForOffices;
 use App\Services\Sync\PatientSyncService;
-use Carbon\Carbon;
 use Illuminate\Console\Command;
 
 /**
@@ -73,23 +72,5 @@ class SyncOpenDentalPatientsRange extends Command
         });
     }
 
-    /**
-     * Normalize a CLI date option to 'Y-m-d', or null when it was omitted.
-     *
-     * @throws \InvalidArgumentException when the value is present but unparseable
-     */
-    private function parseDate(?string $value, string $name): ?string
-    {
-        $value = trim((string) $value);
 
-        if ($value === '') {
-            return null;
-        }
-
-        try {
-            return Carbon::parse($value)->toDateString();
-        } catch (\Throwable $e) {
-            throw new \InvalidArgumentException("--{$name} is not a valid date: {$value}");
-        }
-    }
 }
