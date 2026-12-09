@@ -72,7 +72,7 @@
                         aria-haspopup="true" aria-expanded="false" aria-label="More actions">
                         <i data-lucide="more-vertical" class="w-4 h-4 pointer-events-none"></i>
                     </button>
-                    <div data-kebab-menu class="hidden absolute right-0 top-8 z-30 w-48 bg-white rounded-xl border border-slate-200 shadow-lg overflow-hidden" role="menu">
+                    <div data-kebab-menu class="hidden fixed z-[9999] w-48 bg-white rounded-xl border border-slate-200 shadow-lg overflow-hidden" role="menu">
                         @if ($developer && $active)
                             <button type="button" role="menuitem" data-key-action="reveal"
                                 data-url="{{ route('developer.keys.reveal', $key) }}"
@@ -125,30 +125,57 @@
 @once
 <script>
 (function () {
+    var activeMenu    = null;
+    var activeTrigger = null;
+
+    function positionMenu(menu, trigger) {
+        var rect      = trigger.getBoundingClientRect();
+        var menuWidth = 192; /* w-48 = 12rem @ 16px */
+        var top       = rect.bottom + 4;
+        var left      = rect.right - menuWidth;
+        if (left < 4) left = 4;
+        if (top + 320 > window.innerHeight) top = rect.top - 4; /* flip up when near bottom */
+        menu.style.top  = top + 'px';
+        menu.style.left = left + 'px';
+    }
+
+    function closeMenu() {
+        if (activeMenu) {
+            activeMenu.classList.add('hidden');
+            activeMenu.removeAttribute('style');
+        }
+        if (activeTrigger) activeTrigger.setAttribute('aria-expanded', 'false');
+        activeMenu    = null;
+        activeTrigger = null;
+    }
+
     document.addEventListener('click', function (e) {
         var trigger = e.target.closest('[data-kebab-trigger]');
-        document.querySelectorAll('[data-kebab-menu]:not(.hidden)').forEach(function (menu) {
-            if (!trigger || !menu.parentElement.contains(trigger)) {
-                menu.classList.add('hidden');
-                var t = menu.parentElement.querySelector('[data-kebab-trigger]');
-                if (t) t.setAttribute('aria-expanded', 'false');
-            }
-        });
         if (trigger) {
+            if (activeTrigger === trigger) { closeMenu(); return; }
+            closeMenu();
             var menu = trigger.parentElement.querySelector('[data-kebab-menu]');
-            if (menu) {
-                var nowOpen = menu.classList.toggle('hidden') === false;
-                trigger.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
-            }
+            if (!menu) return;
+            menu.classList.remove('hidden');
+            positionMenu(menu, trigger);
+            activeMenu    = menu;
+            activeTrigger = trigger;
+            trigger.setAttribute('aria-expanded', 'true');
+            return;
         }
+        if (!e.target.closest('[data-kebab-menu]')) closeMenu();
     });
+
+    /* Reposition on scroll, close on resize */
+    window.addEventListener('scroll', function () {
+        if (activeMenu && activeTrigger) positionMenu(activeMenu, activeTrigger);
+    }, true);
+    window.addEventListener('resize', closeMenu);
+
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
-        document.querySelectorAll('[data-kebab-menu]:not(.hidden)').forEach(function (menu) {
-            menu.classList.add('hidden');
-            var t = menu.parentElement.querySelector('[data-kebab-trigger]');
-            if (t) { t.setAttribute('aria-expanded', 'false'); t.focus(); }
-        });
+        if (activeTrigger) activeTrigger.focus();
+        closeMenu();
     });
 })();
 </script>

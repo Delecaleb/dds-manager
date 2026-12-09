@@ -215,6 +215,28 @@ class ProductionService
      * @param  list<int>  $patNums
      * @return Collection<int, object>
      */
+    /**
+     * Gross production totals per patient in the period, in one aggregate query.
+     * Patients with no completed procedures are absent from the returned collection.
+     *
+     * @param  list<int>  $patNums
+     * @return Collection<int, object> keyed by PatNum
+     */
+    public function productionByPatient(MetricFilter $filter, array $patNums): Collection
+    {
+        return $this->completedProcedures($filter)
+            ->whereIn('pl.PatNum', array_map('strval', $patNums))
+            ->selectRaw('
+                pl.PatNum,
+                COALESCE(SUM(pl.ProcFee), 0) AS gross_fee,
+                COUNT(*)                     AS procedure_count,
+                MAX(pl.ProcDate)             AS last_procedure_date
+            ')
+            ->groupBy('pl.PatNum')
+            ->get()
+            ->keyBy(fn (object $row) => (int) $row->PatNum);
+    }
+
     public function completedProceduresFor(MetricFilter $filter, array $patNums): Collection
     {
         return $this->completedProcedures($filter)

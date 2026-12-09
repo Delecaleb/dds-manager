@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\ClinicController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\PatientController;
 use App\Http\Controllers\Api\V1\PatientProcedureController;
+use App\Http\Controllers\Api\V1\PatientStatsController;
 use App\Http\Controllers\Api\V1\ProcedureCodeController;
 use App\Models\ApiKey;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     Route::middleware(['api.key:'.ApiKey::ABILITY_PROCEDURES, 'throttle:developer-api'])->group(function () {
         Route::post('patients/procedures', PatientProcedureController::class)->name('patients.procedures');
+        Route::post('patients/stats', PatientStatsController::class)->name('patients.stats');
         Route::get('procedure-codes', [ProcedureCodeController::class, 'index'])->name('procedure-codes.index');
     });
 });

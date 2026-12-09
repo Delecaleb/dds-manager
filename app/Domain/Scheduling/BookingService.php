@@ -48,6 +48,35 @@ class BookingService
         return $this->base($query)->where('a.AptNum', $aptNum)->first();
     }
 
+    /**
+     * Completed and broken appointment counts per patient, in one aggregate query.
+     * Patients with no matching appointments are absent from the returned collection.
+     *
+     * @param  list<int>  $patNums
+     * @return \Illuminate\Support\Collection<int, object> keyed by PatNum
+     */
+    public function appointmentCountsByPatient(MetricFilter $filter, array $patNums): \Illuminate\Support\Collection
+    {
+        $complete = (string) AppointmentStatus::Complete->value;
+        $broken   = (string) AppointmentStatus::Broken->value;
+
+        return DB::table('od_appointments as a')
+            ->where('a.office_id', $filter->officeId)
+            ->when($filter->clinics !== [], fn (Builder $q) => $q->whereIn('a.ClinicNum', $filter->clinics))
+            ->whereIn('a.PatNum', array_map('strval', $patNums))
+            ->whereIn('a.AptStatus', [$complete, $broken])
+            ->whereBetween('a.AptDateTime', [$filter->start.' 00:00:00', $filter->end.' 23:59:59'])
+            ->selectRaw("
+                a.PatNum,
+                SUM(CASE WHEN a.AptStatus = ? THEN 1 ELSE 0 END) AS completed,
+                SUM(CASE WHEN a.AptStatus = ? THEN 1 ELSE 0 END) AS broken,
+                MAX(CASE WHEN a.AptStatus = ? THEN a.AptDateTime ELSE NULL END) AS last_completed_at
+            ", [$complete, $broken, $complete])
+            ->groupBy('a.PatNum')
+            ->get()
+            ->keyBy(fn (object $row) => (int) $row->PatNum);
+    }
+
     /** The most recent OpenDental change the local copy holds for the location. */
     public function latestChange(MetricFilter $filter): ?string
     {
