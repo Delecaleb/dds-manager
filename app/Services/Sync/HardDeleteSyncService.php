@@ -40,8 +40,6 @@ class HardDeleteSyncService
 
     public const MODE_RANGE = 'range';
 
-    public const MODE_FULL = 'full';
-
     /**
      * Prune-specific date columns per local table. A row is inside a window when
      * ANY of these (or its local created_at) falls in it. OpenDental table name
@@ -98,7 +96,6 @@ class HardDeleteSyncService
     public function windowFor(string $mode, ?string $startDate = null, ?string $endDate = null): array
     {
         return match ($mode) {
-            self::MODE_FULL => [null, null],
             self::MODE_TODAY => [now()->toDateString(), now()->toDateString()],
             self::MODE_CURRENT_MONTH => [now()->startOfMonth()->toDateString(), now()->toDateString()],
             self::MODE_CURRENT_YEAR => [now()->startOfYear()->toDateString(), now()->toDateString()],
@@ -135,8 +132,13 @@ class HardDeleteSyncService
     ): array {
         $table = $this->resolveTable($tableKey);
         [$startDate, $endDate] = $this->windowFor($mode, $startDate, $endDate);
+
+        if ($startDate === null || $endDate === null) {
+            throw new InvalidArgumentException("Prune mode '{$mode}' did not resolve a date range. All prune runs require a date window.");
+        }
+
         $officeId = (int) $office->id;
-        $range = $startDate === null ? 'FULL SCAN' : ($startDate === $endDate ? $startDate : "{$startDate} to {$endDate}");
+        $range = $startDate === $endDate ? $startDate : "{$startDate} to {$endDate}";
         $deadline = $timeBudgetSeconds !== null ? microtime(true) + $timeBudgetSeconds : null;
 
         $result = [
@@ -252,11 +254,6 @@ class HardDeleteSyncService
     /*
     | Mode shortcuts (kept for existing callers).
     */
-
-    public function pruneAllRecords(string $tableKey, ?Office $office = null, bool $dryRun = false): array
-    {
-        return $this->prune($tableKey, $this->officeOrFail($office), self::MODE_FULL, dryRun: $dryRun);
-    }
 
     public function pruneToday(string $tableKey, ?Office $office = null, bool $dryRun = false): array
     {
