@@ -214,16 +214,11 @@ $inBackground(Schedule::command('marketing:match-leads')
 |  - Rolling (last 7 days + next 90): 07:00 on the priority queue so it finishes before the 08:00
 |    schedule snapshot (~1 OpenDental call per office × table), and again at 19:30.
 |  - Current month: nightly, catches deletions of anything dated this month.
-|  - Full scan: weekly, catches older deletions. Disable with SYNC_PRUNE_WEEKLY_FULL_SCAN=false.
 | Every run logs to sync_log_prune; a mass-delete refusal lands in failed_jobs with instructions.
 */
 Schedule::command('sync:prune-deleted --rolling --queue --priority')->dailyAt('07:00')->timezone('America/New_York')->onOneServer();
 Schedule::command('sync:prune-deleted --rolling --queue')->dailyAt('19:30')->timezone('America/New_York')->onOneServer();
 Schedule::command('sync:prune-deleted --current-month --queue')->dailyAt('02:30')->timezone('America/New_York')->onOneServer();
-
-if (config('sync.prune.weekly_full_scan')) {
-    Schedule::command('sync:prune-deleted --full --queue')->weeklyOn(0, '03:30')->timezone('America/New_York')->onOneServer();
-}
 
 /*
 | NOTE: Heavy range-backfill commands (`sync:*-range`) are kept on-demand

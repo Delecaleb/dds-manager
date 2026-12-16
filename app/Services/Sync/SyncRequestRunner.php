@@ -319,7 +319,7 @@ class SyncRequestRunner
 
                 PruneOfficeTable::dispatch((int) $office->id, $table, HardDeleteSyncService::MODE_RANGE, $startDate, $endDate);
             } else {
-                PruneOfficeTable::dispatch((int) $office->id, $table, HardDeleteSyncService::MODE_FULL);
+                PruneOfficeTable::dispatch((int) $office->id, $table, HardDeleteSyncService::MODE_ROLLING);
             }
         }
     }

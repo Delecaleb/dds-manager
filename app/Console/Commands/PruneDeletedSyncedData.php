@@ -23,7 +23,6 @@ class PruneDeletedSyncedData extends Command
                             {--current-month : Records dated this month}
                             {--initial : Alias for --current-month}
                             {--current-year : Records dated this year}
-                            {--full : Every local record, regardless of date (chunked)}
                             {--start-date= : Start date for a custom range (Y-m-d)}
                             {--end-date= : End date for a custom range (Y-m-d)}
                             {--office-id= : Specific office ID (defaults to all active offices)}
@@ -53,7 +52,7 @@ class PruneDeletedSyncedData extends Command
             return Command::FAILURE;
         }
 
-        if ($windowStart !== null && $windowStart > $windowEnd) {
+        if ($windowStart > $windowEnd) {
             $this->error("Invalid date range: start_date ({$windowStart}) cannot be after end_date ({$windowEnd}).");
 
             return Command::FAILURE;
@@ -69,7 +68,7 @@ class PruneDeletedSyncedData extends Command
 
         $tableArg = (string) $this->argument('table');
         $tables = $tableArg === 'all' ? $pruner->getSupportedTables() : [$tableArg];
-        $rangeLabel = $windowStart === null ? 'FULL SCAN' : "{$windowStart} to {$windowEnd}";
+        $rangeLabel = "{$windowStart} to {$windowEnd}";
 
         if ($this->option('queue')) {
             if ($this->option('dry-run') || $this->option('force')) {
@@ -152,7 +151,6 @@ class PruneDeletedSyncedData extends Command
     private function resolveMode(): string
     {
         return match (true) {
-            (bool) $this->option('full') => HardDeleteSyncService::MODE_FULL,
             $this->option('current-month') || $this->option('initial') => HardDeleteSyncService::MODE_CURRENT_MONTH,
             (bool) $this->option('current-year') => HardDeleteSyncService::MODE_CURRENT_YEAR,
             (bool) $this->option('today') => HardDeleteSyncService::MODE_TODAY,
