@@ -32,8 +32,16 @@ class TrackingController extends Controller
 
         $js = <<<JS
         (function () {
-          var s = document.currentScript;
-          var key = s && s.dataset ? s.dataset.key : null;
+          // document.currentScript is null when loaded via GTM or async/defer.
+          // Fall back to finding this script tag by its src URL.
+          var s = document.currentScript
+            || document.querySelector('script[src*="/t/dds.js"]');
+          var key = null;
+          if (s) {
+            key = (s.dataset && s.dataset.key)
+              || new URL(s.src, location.href).searchParams.get('k')
+              || null;
+          }
           if (!key) return;
 
           var ENDPOINT = '{$endpoint}';

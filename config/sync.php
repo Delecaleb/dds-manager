@@ -41,7 +41,7 @@ return [
     'prune' => [
         // Rolling window checked twice daily: recent past + upcoming schedule.
         'rolling_past_days' => (int) env('SYNC_PRUNE_PAST_DAYS', 7),
-        'rolling_future_days' => (int) env('SYNC_PRUNE_FUTURE_DAYS', 90),
+        'rolling_future_days' => (int) env('SYNC_PRUNE_FUTURE_DAYS', 30),
 
         // Local keys checked per OpenDental lookup (one API call per chunk).
         'chunk_size' => (int) env('SYNC_PRUNE_CHUNK_SIZE', 500),

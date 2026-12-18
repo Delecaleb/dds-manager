@@ -9,6 +9,7 @@ use App\Domain\SiteBuilder\ClaudeSiteContentGenerator;
 use App\Domain\SiteBuilder\SiteContentGenerator;
 use App\Domain\SiteBuilder\SitePrompts;
 use App\Domain\Support\ClinicRegistry;
+use App\Http\Middleware\AuthenticateAgentKey;
 use App\Http\Middleware\AuthenticateApiKey;
 use App\Models\User;
 use App\Services\Sync\QueueHealthService;
@@ -104,6 +105,19 @@ class AppServiceProvider extends ServiceProvider
                 ->by('api-key:'.($key?->id ?? $request->ip()))
                 ->response(fn (Request $request, array $headers) => response()->json(
                     ['message' => 'Too many requests for this API key. Retry after '.($headers['Retry-After'] ?? 60).' seconds.'],
+                    429,
+                    $headers,
+                ));
+        });
+
+        // Front Desk Agent API: per-key allowance, independent of the Developer API's limiter.
+        RateLimiter::for('agent-api', function (Request $request) {
+            $key = $request->attributes->get(AuthenticateAgentKey::ATTRIBUTE);
+
+            return Limit::perMinute((int) ($key?->rate_limit_per_minute ?: config('front_desk_agent.default_rate_limit')))
+                ->by('agent-key:'.($key?->id ?? $request->ip()))
+                ->response(fn (Request $request, array $headers) => response()->json(
+                    ['message' => 'Too many requests for this agent key. Retry after '.($headers['Retry-After'] ?? 60).' seconds.'],
                     429,
                     $headers,
                 ));
