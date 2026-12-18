@@ -211,7 +211,7 @@ $inBackground(Schedule::command('marketing:match-leads')
 /*
 | HARD-DELETE PRUNING — OpenDental hard-deletes rows, which incremental syncs never see.
 | Each entry only queues one PruneOfficeTable job per office × table (see config sync.prune).
-|  - Rolling (last 7 days + next 90): 07:00 on the priority queue so it finishes before the 08:00
+|  - Rolling (last 7 days + next 30): 07:00 on the priority queue so it finishes before the 08:00
 |    schedule snapshot (~1 OpenDental call per office × table), and again at 19:30.
 |  - Current month: nightly, catches deletions of anything dated this month.
 | Every run logs to sync_log_prune; a mass-delete refusal lands in failed_jobs with instructions.
