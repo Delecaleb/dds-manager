@@ -158,16 +158,11 @@
                     {{ $toolbar ?? '' }}
 
                     @if($frontDeskSource)
-                        {{-- Where this page's call data comes from, and the sample-data preview toggle. --}}
-                        @php $previewing = $frontDeskSource instanceof AppDomainFrontDeskSampleFrontDeskSource; @endphp
+                        {{-- Until the voice agent reports its first call, say so (every page shows empty states). --}}
                         @unless($frontDeskSource->isLive())
-                            <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold {{ $previewing ? 'border-violet-200 bg-violet-50 text-violet-800' : 'border-amber-200 bg-amber-50 text-amber-800' }}">
-                                <i data-lucide="{{ $previewing ? 'eye' : 'flask-conical' }}" class="w-3.5 h-3.5"></i> {{ $frontDeskSource->label() }}
+                            <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold border-amber-200 bg-amber-50 text-amber-800">
+                                <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i> {{ $frontDeskSource->label() }}
                             </span>
-                            <a href="{{ request()->fullUrlWithQuery(['preview' => $previewing ? 0 : 1]) }}"
-                                class="hidden md:inline text-[11px] font-bold text-slate-500 hover:text-slate-800">
-                                {{ $previewing ? 'Exit preview' : 'Preview with sample data' }}
-                            </a>
                         @endunless
                     @endif
                 </div>

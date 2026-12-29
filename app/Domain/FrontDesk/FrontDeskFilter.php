@@ -82,15 +82,21 @@ final class FrontDeskFilter
         return array_map(fn (CarbonImmutable $d) => $d->format('m/d'), $this->days());
     }
 
-    /** @return list<string> x-axis labels at the trend granularity ("09-14" per week start, or per day) */
-    public function trendLabels(): array
+    /** @return list<CarbonImmutable> the start day of each trend bucket (every day, or each Monday plus the first day) */
+    public function trendDays(): array
     {
         $days = $this->days();
         if ($this->granularity === 'weekly') {
             $days = array_values(array_filter($days, fn (CarbonImmutable $d) => $d->isMonday() || $d->eq($days[0])));
         }
 
-        return array_map(fn (CarbonImmutable $d) => $d->format('m-d'), $days);
+        return $days;
+    }
+
+    /** @return list<string> x-axis labels at the trend granularity ("09-14" per week start, or per day) */
+    public function trendLabels(): array
+    {
+        return array_map(fn (CarbonImmutable $d) => $d->format('m-d'), $this->trendDays());
     }
 
     /** @return list<string> 24 hour-of-day labels ("12a" … "11p") */

@@ -238,6 +238,11 @@
                                 @if(request()->routeIs('admin.developers.*')) aria-current="page" @endif>
                                 <i data-lucide="key-round" class="w-4 h-4 text-purple-600"></i> Developer API
                             </a>
+                            <a href="{{ route('admin.agent-keys.index') }}"
+                                class="flex items-center gap-2.5 px-3 py-1.5 rounded-md text-sm {{ request()->routeIs('admin.agent-keys.*') ? 'bg-purple-50 text-purple-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium' }}"
+                                @if(request()->routeIs('admin.agent-keys.*')) aria-current="page" @endif>
+                                <i data-lucide="phone-call" class="w-4 h-4 text-purple-600"></i> Front Desk Agent
+                            </a>
                         @endif
                     </nav>
                 </div>
