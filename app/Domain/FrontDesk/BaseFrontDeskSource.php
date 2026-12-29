@@ -8,8 +8,8 @@ use App\Domain\Support\Location;
 /**
  * The analytics shape every source returns, defined once. A source only decides the
  * values: `series()` asks it for one data list per chart series, `summary()` for the
- * headline numbers. The empty source answers with nothing; the sample source with
- * generated demo numbers; the call platform source will answer with real ones.
+ * headline numbers. The empty source answers with nothing; the live source answers with the
+ * calls the voice agent has reported. There is no made-up data anywhere.
  */
 abstract class BaseFrontDeskSource implements FrontDeskSource
 {

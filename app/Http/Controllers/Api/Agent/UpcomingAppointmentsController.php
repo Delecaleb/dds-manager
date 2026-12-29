@@ -23,7 +23,8 @@ class UpcomingAppointmentsController extends AgentController
         $data = $request->validate(['verification_token' => ['required', 'string', 'max:2000']]);
 
         $key = $this->agentKey($request);
-        $patNum = VerificationToken::patientFor($data['verification_token'], $key->id);
+        $location = $this->location($request);
+        $patNum = VerificationToken::patientFor($data['verification_token'], $key->id, $location);
 
         if ($patNum === null) {
             $this->recordOutcome($request, 'verification_required');
@@ -36,8 +37,8 @@ class UpcomingAppointmentsController extends AgentController
         }
 
         $rows = $this->appointments->forPatient(
-            (int) $key->office_id,
-            $key->clinic_num !== null ? (int) $key->clinic_num : null,
+            $location->officeId,
+            $location->clinicNum,
             $patNum,
         );
 

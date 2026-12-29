@@ -29,7 +29,9 @@ class VerifyCallerController extends AgentController
         ]);
 
         $key = $this->agentKey($request);
-        $limiterKey = 'agent-verify-failures:'.$key->id;
+        $location = $this->location($request);
+        // Per key and location, so one busy or abused location cannot lock the others out.
+        $limiterKey = 'agent-verify-failures:'.$key->id.':'.$location->cacheKey();
         $limit = (int) config('front_desk_agent.verify_failures_per_minute');
 
         if (RateLimiter::tooManyAttempts($limiterKey, $limit)) {
@@ -43,8 +45,8 @@ class VerifyCallerController extends AgentController
         }
 
         $outcome = $this->verification->verify(
-            (int) $key->office_id,
-            $key->clinic_num !== null ? (int) $key->clinic_num : null,
+            $location->officeId,
+            $location->clinicNum,
             $data['first_name'],
             $data['last_name'],
             $data['birthdate'],
@@ -58,7 +60,7 @@ class VerifyCallerController extends AgentController
 
             return response()->json([
                 'result' => CallerVerificationService::MATCHED,
-                'verification_token' => VerificationToken::issue((int) $outcome['patient']->PatNum, $key->id),
+                'verification_token' => VerificationToken::issue((int) $outcome['patient']->PatNum, $key->id, $location),
                 'expires_in_minutes' => (int) config('front_desk_agent.verification_ttl_minutes'),
                 'patient' => ['first_name' => $outcome['patient']->FName],
             ]);

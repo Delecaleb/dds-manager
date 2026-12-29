@@ -213,6 +213,28 @@ class ClinicRegistry
     }
 
     /**
+     * What the phone agent can answer for: exactly one entry per clinic (a multi-clinic office
+     * contributes each of its clinics, never the office as a whole), each labelled so that two
+     * offices with a clinic of the same name stay distinguishable.
+     *
+     * @return array<string, string> Location::key() => "Office – Clinic"
+     */
+    public function agentLocationOptions(): array
+    {
+        $offices = Office::where('is_active', true)->pluck('name', 'id');
+
+        return collect($this->locations())->map(function (Location $location) use ($offices) {
+            $office = (string) ($offices[$location->officeId] ?? '');
+
+            if ($location->clinicNum === null || $office === '' || stripos($location->name, $office) !== false) {
+                return $location->name;
+            }
+
+            return $office.' – '.$location->name;
+        })->all();
+    }
+
+    /**
      * The location a synced row belongs to. A single-clinic office's registered clinic is
      * the office itself; any other ClinicNum (e.g. unassigned 0 in a multi-clinic office)
      * is reported as its own location so its numbers are never merged into a real clinic.

@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AdAccountController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AgentKeyController;
+use App\Http\Controllers\Admin\AgentLocationController;
 use App\Http\Controllers\Admin\DeveloperApiController;
 use App\Http\Controllers\Admin\SyncAlertController;
 use App\Http\Controllers\AgingController;
@@ -103,6 +105,24 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('keys/{apiKey}', 'show')->name('keys.show');
             Route::delete('keys/{apiKey}', 'destroy')->name('keys.destroy');
+        });
+
+        // Front Desk Agent keys: the phone agent's own API credentials (separate from the Developer API).
+        Route::prefix('agent-keys')->name('agent-keys.')->controller(AgentKeyController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::get('{agentKey}', 'show')->name('show');
+            Route::patch('{agentKey}', 'update')->name('update');
+            Route::post('{agentKey}/regenerate', 'regenerate')->name('regenerate');
+            Route::delete('{agentKey}', 'destroy')->name('destroy');
+        });
+
+        // Phone agent locations: dialed number → clinic, agent name and Twilio account.
+        Route::prefix('agent-locations')->name('agent-locations.')->controller(AgentLocationController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::patch('{agentLocation}', 'update')->name('update');
+            Route::delete('{agentLocation}', 'destroy')->name('destroy');
         });
     });
 

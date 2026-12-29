@@ -17,10 +17,10 @@ use App\Domain\Support\Location;
  */
 interface FrontDeskSource
 {
-    /** True once real call data flows; false for the empty and sample sources. */
+    /** True once real call data flows; false for the empty source. */
     public function isLive(): bool;
 
-    /** Short label for the header badge ("Sample data", "No call platform connected"). */
+    /** Short label for the header badge ("No call platform connected"). */
     public function label(): string;
 
     /**
