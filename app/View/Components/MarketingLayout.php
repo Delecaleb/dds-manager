@@ -198,9 +198,10 @@ class MarketingLayout extends Component
             }
         }
 
-        // The shared location picker: on every Marketing page and the Front Desk
-        // organization pages. Inside one Front Desk office the office switcher takes over.
-        $withLocations = $this->umbrella === 'marketing' || ($this->umbrella === 'front-desk' && $office === null);
+        // The shared location picker: on every Marketing page. The Front Desk organization
+        // pages always show every office, and inside one Front Desk office the office switcher
+        // takes over, so neither has a picker.
+        $withLocations = $this->umbrella === 'marketing';
         $withPeriod = $this->umbrella === 'marketing' && ! request()->routeIs(...self::PAGES_WITHOUT_PERIOD);
         $filter = $withLocations ? MarketingFilter::fromRequest(request(), $clinics, persist: false) : null;
 
