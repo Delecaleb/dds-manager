@@ -24,10 +24,24 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('marketing_ad_connections', function (Blueprint $table) {
-            $table->string('account_email')->nullable()->after('provider');
-            $table->index(['provider', 'account_email'], 'marketing_ad_connections_provider_email_index');
-        });
+        // MySQL cannot roll back schema changes, so every step below must be safe to re-run
+        // after a partial failure.
+        if (! Schema::hasColumn('marketing_ad_connections', 'account_email')) {
+            Schema::table('marketing_ad_connections', function (Blueprint $table) {
+                $table->string('account_email')->nullable()->after('provider');
+            });
+        }
+        if (! Schema::hasIndex('marketing_ad_connections', 'marketing_ad_connections_provider_email_index')) {
+            if (Schema::getConnection()->getDriverName() === 'mysql') {
+                // Prefix the email: provider(32) + email(255) at 4 bytes a character is 1,148 bytes,
+                // over the 1,000-byte key limit of MyISAM tables. 32 + 191 chars is 892 bytes.
+                DB::statement('alter table `marketing_ad_connections` add index `marketing_ad_connections_provider_email_index` (`provider`, `account_email`(191))');
+            } else {
+                Schema::table('marketing_ad_connections', function (Blueprint $table) {
+                    $table->index(['provider', 'account_email'], 'marketing_ad_connections_provider_email_index');
+                });
+            }
+        }
 
         if (Schema::hasIndex('marketing_ad_connections', 'marketing_ad_connections_location_index')) {
             Schema::table('marketing_ad_connections', function (Blueprint $table) {
